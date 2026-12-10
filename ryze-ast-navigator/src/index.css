@@ -50,6 +50,27 @@ textarea:focus-visible {
   padding: 0 0 34px;
 }
 
+.app-error-fallback {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+
+.app-error-fallback h1,
+.app-error-fallback p {
+  margin: 0;
+}
+
+.app-error-fallback p:not(.eyebrow) {
+  max-width: 480px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .topbar {
   position: relative;
   z-index: 3;

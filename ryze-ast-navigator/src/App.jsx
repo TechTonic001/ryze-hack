@@ -37,7 +37,9 @@ function App() {
       : null
   const mode = customMode ?? (preset?.mode === 'math' ? 'math' : 'code')
   const source = customMode
-    ? customInput.source
+    ? typeof customInput.source === 'string'
+      ? customInput.source
+      : ''
     : preset?.source ?? ''
   const description = customMode
     ? 'Explore your own JavaScript or math expression.'
@@ -53,6 +55,14 @@ function App() {
         !isTreeMap(result.nodesById)
       ) {
         return EMPTY_ANALYSIS
+      }
+      if (result.error) {
+        return {
+          ...result,
+          nodesById: Object.create(null),
+          rootId: null,
+          items: [],
+        }
       }
       return result
     } catch {

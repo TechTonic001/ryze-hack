@@ -8,6 +8,9 @@ export const defaultPrefs = {
   depthAudioEnabled: true,
   speechMuted: false,
   speechRate: 1,
+  highContrast: false,
+  dyslexiaSpacing: false,
+  blurContent: false,
   customInput: {
     source: '',
     mode: null,
@@ -38,6 +41,18 @@ function normalizePrefs(value) {
       typeof value.speechMuted === 'boolean'
         ? value.speechMuted
         : defaultPrefs.speechMuted,
+    highContrast:
+      typeof value.highContrast === 'boolean'
+        ? value.highContrast
+        : defaultPrefs.highContrast,
+    dyslexiaSpacing:
+      typeof value.dyslexiaSpacing === 'boolean'
+        ? value.dyslexiaSpacing
+        : defaultPrefs.dyslexiaSpacing,
+    blurContent:
+      typeof value.blurContent === 'boolean'
+        ? value.blurContent
+        : defaultPrefs.blurContent,
     speechRate: typeof speechRate === 'number' && Number.isFinite(speechRate)
       ? Math.min(10, Math.max(0.1, speechRate))
       : defaultPrefs.speechRate,

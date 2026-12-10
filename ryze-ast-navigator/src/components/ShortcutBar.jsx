@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, AudioLines, AudioOff, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, ArrowRight, AudioLines, Volume2, VolumeX } from 'lucide-react'
 
 function ShortcutBar({
   activeIndex,
@@ -45,7 +45,7 @@ function ShortcutBar({
           aria-pressed={depthAudioEnabled}
           title={depthAudioEnabled ? 'Turn off depth tone' : 'Turn on depth tone'}
         >
-          {depthAudioEnabled ? <AudioLines size={15} /> : <AudioOff size={15} />}
+          {depthAudioEnabled ? <AudioLines size={15} /> : <VolumeX size={15} />}
           <span>Depth tone</span>
         </button>
         <button
@@ -61,7 +61,7 @@ function ShortcutBar({
           className="button button-secondary listen-button"
           type="button"
           onClick={onDepthTone}
-          disabled={!itemCount}
+          disabled={!itemCount || !depthAudioEnabled}
         >
           <AudioLines size={15} />
           Play tone

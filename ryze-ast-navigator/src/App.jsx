@@ -2,8 +2,6 @@ import { useMemo, useState } from 'react'
 import { Code2, FunctionSquare, Plus } from 'lucide-react'
 import { parseCode } from './adapters/codeAdapter.js'
 import { parseMath } from './adapters/mathAdapter.js'
-import { depthSynth } from './audio/depthSynth.js'
-import { speak } from './audio/speechEngine.js'
 import { presets } from './data/presets.js'
 import { useLocalPrefs } from './hooks/useLocalPrefs.js'
 import { useTreeNavigator } from './hooks/useTreeNavigator.js'
@@ -14,14 +12,12 @@ import TopBar from './components/TopBar.jsx'
 
 function App() {
   const [presetId, setPresetId] = useState(presets[0].id)
-  const [customSource, setCustomSource] = useState('')
-  const [customMode, setCustomMode] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
-  const [audioError, setAudioError] = useState('')
   const { prefs, updatePrefs } = useLocalPrefs()
   const preset = presets.find((item) => item.id === presetId) ?? presets[0]
+  const customMode = prefs.customInput.active ? prefs.customInput.mode : null
   const mode = customMode ?? preset.mode
-  const source = customMode ? customSource : preset.source
+  const source = customMode ? prefs.customInput.source : preset.source
 
   const analysis = useMemo(() => {
     try {
@@ -30,44 +26,26 @@ function App() {
       return { items: [], error: error.message }
     }
   }, [mode, source])
-  const { activeItem, activeIndex, selectItem, previous, next } =
-    useTreeNavigator(analysis.items)
+  const {
+    activeItem,
+    activeIndex,
+    selectItem,
+    previous,
+    next,
+    speakSummary,
+    playActiveDepth,
+  } = useTreeNavigator(analysis, prefs)
 
   function choosePreset(id) {
     setPresetId(id)
-    setCustomMode(null)
-    setAudioError('')
+    updatePrefs({ customInput: { active: false } })
   }
 
   function submitCustomInput(value, inputMode) {
-    setCustomSource(value)
-    setCustomMode(inputMode)
+    updatePrefs({
+      customInput: { source: value, mode: inputMode, active: true },
+    })
     setModalOpen(false)
-    setAudioError('')
-  }
-
-  async function handleSpeak() {
-    if (!activeItem) return
-    setAudioError('')
-    try {
-      await speak(activeItem.spoken ?? activeItem.summary ?? activeItem.label, {
-        speechRate: prefs.speechRate ?? 1,
-        muted: prefs.speechMuted ?? false,
-        enabled: prefs.speechEnabled,
-      })
-    } catch (error) {
-      setAudioError(error.message)
-    }
-  }
-
-  async function handleDepthTone() {
-    if (!activeItem) return
-    setAudioError('')
-    try {
-      await depthSynth.play(activeItem)
-    } catch (error) {
-      setAudioError(error.message)
-    }
   }
 
   return (
@@ -105,15 +83,13 @@ function App() {
         onSelectItem={selectItem}
       />
 
-      {audioError && <p className="status-error" role="status">{audioError}</p>}
-
       <ShortcutBar
         activeIndex={activeIndex}
         itemCount={analysis.items.length}
         onPrevious={previous}
         onNext={next}
-        onSpeak={handleSpeak}
-        onDepthTone={handleDepthTone}
+        onSpeak={speakSummary}
+        onDepthTone={playActiveDepth}
         speechEnabled={prefs.speechEnabled}
         depthAudioEnabled={prefs.depthAudioEnabled}
         onToggleSpeech={() =>

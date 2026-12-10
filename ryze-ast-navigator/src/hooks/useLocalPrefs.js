@@ -1,15 +1,78 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
-const storageKey = 'ryze-ast-navigator-prefs'
-const defaults = { speechEnabled: true, depthAudioEnabled: true }
+const storageKey = 'ryze-ast-navigator:prefs:v1'
+const legacyStorageKey = 'ryze-ast-navigator-prefs'
+
+export const defaultPrefs = {
+  speechEnabled: true,
+  depthAudioEnabled: true,
+  speechMuted: false,
+  speechRate: 1,
+  customInput: {
+    source: '',
+    mode: null,
+    active: false,
+  },
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function normalizePrefs(value) {
+  if (!isRecord(value)) return defaultPrefs
+
+  const customInput = isRecord(value.customInput) ? value.customInput : {}
+  const speechRate = value.speechRate
+
+  return {
+    speechEnabled:
+      typeof value.speechEnabled === 'boolean'
+        ? value.speechEnabled
+        : defaultPrefs.speechEnabled,
+    depthAudioEnabled:
+      typeof value.depthAudioEnabled === 'boolean'
+        ? value.depthAudioEnabled
+        : defaultPrefs.depthAudioEnabled,
+    speechMuted:
+      typeof value.speechMuted === 'boolean'
+        ? value.speechMuted
+        : defaultPrefs.speechMuted,
+    speechRate: typeof speechRate === 'number' && Number.isFinite(speechRate)
+      ? Math.min(10, Math.max(0.1, speechRate))
+      : defaultPrefs.speechRate,
+    customInput: {
+      source:
+        typeof customInput.source === 'string'
+          ? customInput.source
+          : defaultPrefs.customInput.source,
+      mode:
+        customInput.mode === 'code' || customInput.mode === 'math'
+          ? customInput.mode
+          : defaultPrefs.customInput.mode,
+      active:
+        typeof customInput.active === 'boolean'
+          ? customInput.active
+          : defaultPrefs.customInput.active,
+    },
+  }
+}
 
 function readPrefs() {
   try {
-    const saved = window.localStorage.getItem(storageKey)
-    return saved ? { ...defaults, ...JSON.parse(saved) } : defaults
-  } catch (error) {
-    console.error('Unable to read local preferences.', error)
-    return defaults
+    if (typeof window === 'undefined') return defaultPrefs
+    const storage = window.localStorage
+    const currentValue = storage.getItem(storageKey)
+    if (currentValue !== null) {
+      return normalizePrefs(JSON.parse(currentValue))
+    }
+
+    const legacyValue = storage.getItem(legacyStorageKey)
+    return legacyValue === null
+      ? defaultPrefs
+      : normalizePrefs(JSON.parse(legacyValue))
+  } catch {
+    return defaultPrefs
   }
 }
 
@@ -18,14 +81,25 @@ export function useLocalPrefs() {
 
   useEffect(() => {
     try {
+      if (typeof window === 'undefined') return
       window.localStorage.setItem(storageKey, JSON.stringify(prefs))
-    } catch (error) {
-      console.error('Unable to save local preferences.', error)
+    } catch {
+      // Preferences remain usable for the current session when storage is blocked.
     }
   }, [prefs])
 
-  return {
-    prefs,
-    updatePrefs: (updates) => setPrefs((current) => ({ ...current, ...updates })),
-  }
+  const updatePrefs = useCallback((updates) => {
+    if (!isRecord(updates)) return
+    setPrefs((current) =>
+      normalizePrefs({
+        ...current,
+        ...updates,
+        customInput: isRecord(updates.customInput)
+          ? { ...current.customInput, ...updates.customInput }
+          : current.customInput,
+      }),
+    )
+  }, [])
+
+  return { prefs, updatePrefs }
 }

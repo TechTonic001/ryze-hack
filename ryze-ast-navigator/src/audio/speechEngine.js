@@ -1,14 +1,37 @@
-export function speak(text) {
-  if (!('speechSynthesis' in window)) {
-    return Promise.reject(new Error('Speech synthesis is not available in this browser.'))
+export async function speak(
+  text,
+  { speechRate = 1, muted = false, enabled = true } = {},
+) {
+  let synthesis
+
+  try {
+    synthesis = typeof window !== 'undefined' ? window.speechSynthesis : null
+    if (!synthesis) return false
+
+    synthesis.cancel()
+    if (!enabled || muted || typeof text !== 'string' || !text.trim()) {
+      return false
+    }
+
+    const Utterance =
+      window.SpeechSynthesisUtterance ??
+      globalThis.SpeechSynthesisUtterance
+    if (typeof Utterance !== 'function') return false
+
+    const utterance = new Utterance(text)
+    const rate = Number(speechRate)
+    utterance.rate = Number.isFinite(rate) ? Math.min(10, Math.max(0.1, rate)) : 1
+
+    return await new Promise((resolve) => {
+      try {
+        utterance.onend = () => resolve(true)
+        utterance.onerror = () => resolve(false)
+        synthesis.speak(utterance)
+      } catch {
+        resolve(false)
+      }
+    })
+  } catch {
+    return false
   }
-
-  window.speechSynthesis.cancel()
-  const utterance = new SpeechSynthesisUtterance(text)
-
-  return new Promise((resolve, reject) => {
-    utterance.onend = resolve
-    utterance.onerror = () => reject(new Error('Speech could not be played.'))
-    window.speechSynthesis.speak(utterance)
-  })
 }

@@ -50,7 +50,11 @@ function App() {
     if (!activeItem) return
     setAudioError('')
     try {
-      await speak(activeItem.label)
+      await speak(activeItem.spoken ?? activeItem.summary ?? activeItem.label, {
+        speechRate: prefs.speechRate ?? 1,
+        muted: prefs.speechMuted ?? false,
+        enabled: prefs.speechEnabled,
+      })
     } catch (error) {
       setAudioError(error.message)
     }
@@ -60,7 +64,7 @@ function App() {
     if (!activeItem) return
     setAudioError('')
     try {
-      await depthSynth.play(activeItem.depth)
+      await depthSynth.play(activeItem)
     } catch (error) {
       setAudioError(error.message)
     }

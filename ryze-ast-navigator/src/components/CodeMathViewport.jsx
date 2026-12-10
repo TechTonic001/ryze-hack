@@ -4,13 +4,13 @@ import { AlertCircle, Braces, FunctionSquare, Layers3 } from 'lucide-react'
 
 function CodeMathViewport({ mode, source, analysis, activeItem, onSelectItem }) {
   const formulaHtml = useMemo(() => {
-    if (mode !== 'math' || !analysis.tex) return ''
-    return katex.renderToString(analysis.tex, {
+    if (mode !== 'math' || !activeItem?.tex) return ''
+    return katex.renderToString(activeItem.tex, {
       displayMode: true,
       throwOnError: false,
       trust: false,
     })
-  }, [analysis.tex, mode])
+  }, [activeItem, mode])
 
   return (
     <section className="workspace" aria-label="Expression navigator">

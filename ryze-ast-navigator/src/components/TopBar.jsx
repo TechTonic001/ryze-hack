@@ -19,7 +19,6 @@ function TopBar({ mode, preset, presets, onPresetChange, onOpenCustom }) {
           <select
             value={preset.id}
             onChange={(event) => onPresetChange(event.target.value)}
-            disabled={preset.id === 'custom'}
           >
             {preset.id === 'custom' && (
               <option value="custom">Custom input</option>

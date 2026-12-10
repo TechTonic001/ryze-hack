@@ -14,6 +14,7 @@ export function parseMath(source) {
       depth,
       label,
       text: node.toString(),
+      tex: node.toTex(),
       start: null,
       end: null,
       path,

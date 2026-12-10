@@ -18,6 +18,9 @@ function App() {
   const customMode = prefs.customInput.active ? prefs.customInput.mode : null
   const mode = customMode ?? preset.mode
   const source = customMode ? prefs.customInput.source : preset.source
+  const description = customMode
+    ? 'Explore your own JavaScript or math expression.'
+    : preset.description
 
   const analysis = useMemo(() => {
     try {
@@ -49,13 +52,22 @@ function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main
+      className={[
+        'app-shell',
+        prefs.highContrast && 'high-contrast',
+        prefs.dyslexiaSpacing && 'dyslexia-spacing',
+        prefs.blurContent && 'blur-content',
+      ].filter(Boolean).join(' ')}
+    >
       <TopBar
         mode={mode}
         preset={customMode ? { id: 'custom', name: 'Custom input' } : preset}
         presets={presets}
+        prefs={prefs}
         onPresetChange={choosePreset}
         onOpenCustom={() => setModalOpen(true)}
+        onPrefsChange={updatePrefs}
       />
 
       <section className="intro">
@@ -64,11 +76,8 @@ function App() {
         </div>
         <div>
           <p className="eyebrow">STRUCTURE, MADE AUDIBLE</p>
-          <h1>Navigate ideas one layer at a time.</h1>
-          <p className="intro-copy">
-            Explore syntax trees and mathematical expressions with visual and
-            optional audio cues.
-          </p>
+          <h1>{preset.title ?? 'Navigate ideas one layer at a time.'}</h1>
+          <p className="intro-copy">{description}</p>
         </div>
         <button className="button button-secondary add-button" onClick={() => setModalOpen(true)}>
           <Plus size={16} /> New input
@@ -93,7 +102,10 @@ function App() {
         speechEnabled={prefs.speechEnabled}
         depthAudioEnabled={prefs.depthAudioEnabled}
         onToggleSpeech={() =>
-          updatePrefs({ speechEnabled: !prefs.speechEnabled })
+          updatePrefs({
+            speechEnabled: !(prefs.speechEnabled && !prefs.speechMuted),
+            speechMuted: prefs.speechEnabled && !prefs.speechMuted,
+          })
         }
         onToggleDepthAudio={() =>
           updatePrefs({ depthAudioEnabled: !prefs.depthAudioEnabled })
@@ -102,6 +114,8 @@ function App() {
 
       <CustomInputModal
         isOpen={modalOpen}
+        initialMode={prefs.customInput.mode ?? mode}
+        initialValue={prefs.customInput.source}
         onClose={() => setModalOpen(false)}
         onSubmit={submitCustomInput}
       />

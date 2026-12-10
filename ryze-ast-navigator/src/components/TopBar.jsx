@@ -25,6 +25,8 @@ function TopBar({
     onPrefsChange({ [key]: !prefs[key] })
   }
 
+  const speechActive = prefs.speechEnabled && !prefs.speechMuted
+
   return (
     <header className="topbar">
       <a className="brand" href="/" aria-label="Ryze home">
@@ -91,13 +93,11 @@ function TopBar({
                 </span>
                 <input
                   type="checkbox"
-                  checked={prefs.speechEnabled && !prefs.speechMuted}
-                  onChange={() =>
-                    onPrefsChange({
-                      speechEnabled: !prefs.speechEnabled || prefs.speechMuted,
-                      speechMuted: prefs.speechEnabled && !prefs.speechMuted,
-                    })
-                  }
+                  checked={speechActive}
+                  onChange={() => {
+                    const enabled = !speechActive
+                    onPrefsChange({ speechEnabled: enabled, speechMuted: !enabled })
+                  }}
                   aria-label="Enable speech"
                 />
               </label>

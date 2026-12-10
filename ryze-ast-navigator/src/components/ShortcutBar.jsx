@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, AudioLines, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, ArrowRight, AudioLines, Volume2, VolumeX } from 'lucide-react'
 
 const shortcuts = [
   { keys: ['↓'], action: 'First child', name: 'ArrowDown' },

@@ -99,7 +99,7 @@ function App() {
         onNext={next}
         onSpeak={speakSummary}
         onDepthTone={playActiveDepth}
-        speechEnabled={prefs.speechEnabled}
+        speechEnabled={prefs.speechEnabled && !prefs.speechMuted}
         depthAudioEnabled={prefs.depthAudioEnabled}
         onToggleSpeech={() =>
           updatePrefs({

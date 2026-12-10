@@ -29,7 +29,7 @@ export function indexTree(root, source = '') {
   if (!isTreeNode(root)) return { nodesById, rootId: null }
 
   const visited = new WeakSet()
-  let nextId = 0
+  let nextId = 1
 
   function visit(node, id, parentId, depth, prevSiblingId, nextSiblingId) {
     if (!isTreeNode(node) || visited.has(node)) return
@@ -86,7 +86,6 @@ export function indexTree(root, source = '') {
   }
 
   const rootId = 'node-0'
-  nextId = 1
   visit(root, rootId, null, 0, null, null)
   return { nodesById, rootId: nodesById[rootId] ? rootId : null }
 }

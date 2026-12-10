@@ -4,7 +4,6 @@ import { parseCode } from '../adapters/codeAdapter.js'
 import { parseMath } from '../adapters/mathAdapter.js'
 
 function CustomInputModal({
-  isOpen,
   initialMode = 'code',
   initialValue = '',
   onClose,
@@ -13,8 +12,6 @@ function CustomInputModal({
   const [mode, setMode] = useState(initialMode)
   const [value, setValue] = useState(initialValue)
   const [error, setError] = useState('')
-
-  if (!isOpen) return null
 
   function handleSubmit(event) {
     event.preventDefault()

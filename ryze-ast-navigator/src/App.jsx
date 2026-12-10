@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Code2, FunctionSquare, Plus } from 'lucide-react'
 import { parseCode } from './adapters/codeAdapter.js'
 import { parseMath } from './adapters/mathAdapter.js'
@@ -69,6 +69,7 @@ function App() {
       return EMPTY_ANALYSIS
     }
   }, [mode, source])
+  const closeModal = useCallback(() => setModalOpen(false), [])
   const {
     activeItem,
     activeIndex,
@@ -160,7 +161,7 @@ function App() {
         <CustomInputModal
           initialMode={prefs.customInput.mode ?? mode}
           initialValue={prefs.customInput.source}
-          onClose={() => setModalOpen(false)}
+          onClose={closeModal}
           onSubmit={submitCustomInput}
         />
       )}

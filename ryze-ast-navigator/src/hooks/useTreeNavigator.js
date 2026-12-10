@@ -3,7 +3,6 @@ import { useState } from 'react'
 export function useTreeNavigator(items) {
   const [selectedId, setSelectedId] = useState(items[0]?.id ?? null)
   const activeIndex = items.findIndex((item) => item.id === selectedId)
-  const activeId = activeIndex >= 0 ? selectedId : items[0]?.id ?? null
   const activeItem = activeIndex >= 0 ? items[activeIndex] : items[0] ?? null
 
   function move(offset) {

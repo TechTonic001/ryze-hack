@@ -7,7 +7,8 @@ function readPrefs() {
   try {
     const saved = window.localStorage.getItem(storageKey)
     return saved ? { ...defaults, ...JSON.parse(saved) } : defaults
-  } catch {
+  } catch (error) {
+    console.error('Unable to read local preferences.', error)
     return defaults
   }
 }

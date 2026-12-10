@@ -1,53 +1,69 @@
-const ignoredKeys = new Set([
-  'comments',
-  'leadingComments',
-  'innerComments',
-  'trailingComments',
-  'tokens',
-  'errors',
-  'loc',
-  'extra',
-])
-
-function describeNode(node) {
-  const name = node.id?.name ?? node.key?.name ?? node.name
-  return name ? `${node.type}: ${name}` : node.type
+function isTreeNode(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-export function indexTree(root, source) {
-  const items = []
+function getChildren(node) {
+  try {
+    return Array.isArray(node.children)
+      ? node.children.filter(isTreeNode)
+      : []
+  } catch {
+    return []
+  }
+}
 
-  function visit(node, parentId = null, depth = 0) {
-    if (!node || typeof node.type !== 'string') return
+export function indexTree(root, source = '') {
+  const nodesById = Object.create(null)
+  if (!isTreeNode(root)) return { nodesById, rootId: null }
 
-    const id = `code-${items.length}`
-    const start = Number.isInteger(node.start) ? node.start : null
-    const end = Number.isInteger(node.end) ? node.end : null
+  const visited = new WeakSet()
+  let nextId = 0
+
+  function visit(node, id, parentId, depth, prevSiblingId, nextSiblingId) {
+    if (!isTreeNode(node) || visited.has(node)) return
+    visited.add(node)
+
+    const children = getChildren(node).filter((child) => !visited.has(child))
+    const childIds = children.map(() => `node-${nextId++}`)
+    const start = Number.isInteger(node.start) && node.start >= 0 ? node.start : null
+    const end =
+      Number.isInteger(node.end) && node.end >= start ? node.end : null
     const text =
-      start !== null && end !== null
-        ? source.slice(start, end).replace(/\s+/g, ' ').trim()
-        : ''
+      typeof node.text === 'string'
+        ? node.text
+        : start !== null && end !== null && typeof source === 'string'
+          ? source.slice(start, end).replace(/\s+/g, ' ').trim()
+          : ''
 
-    items.push({
+    nodesById[id] = {
+      ...node,
       id,
-      parentId,
-      depth,
-      label: describeNode(node),
+      label: typeof node.label === 'string' ? node.label : 'Unknown node',
+      summary: typeof node.summary === 'string' ? node.summary : '',
       text,
       start,
       end,
-    })
-
-    for (const [key, value] of Object.entries(node)) {
-      if (ignoredKeys.has(key)) continue
-      if (Array.isArray(value)) {
-        value.forEach((child) => visit(child, id, depth + 1))
-      } else if (value && typeof value === 'object') {
-        visit(value, id, depth + 1)
-      }
+      depth,
+      parentId,
+      childrenIds: childIds,
+      prevSiblingId,
+      nextSiblingId,
     }
+
+    children.forEach((child, index) => {
+      visit(
+        child,
+        childIds[index],
+        id,
+        depth + 1,
+        index > 0 ? childIds[index - 1] : null,
+        index < childIds.length - 1 ? childIds[index + 1] : null,
+      )
+    })
   }
 
-  visit(root)
-  return items
+  const rootId = 'node-0'
+  nextId = 1
+  visit(root, rootId, null, 0, null, null)
+  return { nodesById, rootId: nodesById[rootId] ? rootId : null }
 }

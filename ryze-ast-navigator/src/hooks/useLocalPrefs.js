@@ -53,9 +53,10 @@ function normalizePrefs(value) {
       typeof value.blurContent === 'boolean'
         ? value.blurContent
         : defaultPrefs.blurContent,
-    speechRate: typeof speechRate === 'number' && Number.isFinite(speechRate)
-      ? Math.min(10, Math.max(0.1, speechRate))
-      : defaultPrefs.speechRate,
+    speechRate:
+      typeof speechRate === 'number' && Number.isFinite(speechRate)
+        ? Math.min(2, Math.max(0.5, speechRate))
+        : defaultPrefs.speechRate,
     customInput: {
       source:
         typeof customInput.source === 'string'

@@ -24,6 +24,11 @@ source.
 
 Accessibility preferences and the latest custom input are saved locally in the
 browser under the versioned `ryze-ast-navigator:prefs:v1` key.
+The accessibility panel includes speech rate and mute, depth cues, high
+contrast, dyslexia-friendly spacing, and a visual blur mode. Presets include a
+condition-logic bug, nested shipping rules, and a structured square-root
+expression. Custom code and math are parsed before submission, with syntax
+errors shown inline.
 
 ## Source layout
 

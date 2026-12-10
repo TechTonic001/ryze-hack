@@ -1,5 +1,17 @@
 function isTreeNode(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return false
+  }
+
+  try {
+    return (
+      typeof value.type === 'string' ||
+      typeof value.label === 'string' ||
+      Array.isArray(value.children)
+    )
+  } catch {
+    return false
+  }
 }
 
 function getChildren(node) {

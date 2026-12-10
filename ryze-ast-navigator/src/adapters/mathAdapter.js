@@ -14,7 +14,7 @@ const operators = {
   },
   '*': {
     label: 'Multiplication',
-    phrase: (left, right) => `the product of ${left} and ${right}`,
+    phrase: (left, right) => `${left} times ${right}`,
     summary: (left, right) => `Multiply ${left} by ${right}.`,
   },
   '/': {
@@ -96,7 +96,7 @@ function spokenValue(node, children) {
     const operation = operators[node.op]
     if (operation) {
       if (children.length === 1) {
-        return node.op === '-' ? `the negative of ${children[0].spoken}` : children[0].spoken
+        return node.op === '-' ? `negative ${children[0].spoken}` : children[0].spoken
       }
       return operation.phrase(children[0]?.spoken ?? 'the first value', children[1]?.spoken ?? 'the second value')
     }
@@ -132,6 +132,7 @@ function describe(node, children) {
     const right = children[1]?.spoken ?? 'the second value'
     return {
       label: operation.label,
+      category: operation.label,
       summary:
         children.length === 1
           ? node.op === '-'
@@ -146,6 +147,7 @@ function describe(node, children) {
     const argument = children.map((child) => child.spoken).join(' and ') || 'the input'
     return {
       label: functionOperation?.label ?? `${functionName || 'Function'} Function`,
+      category: functionOperation?.label ?? 'Function',
       summary: functionOperation
         ? functionOperation.summary(argument)
         : `Apply the ${functionName || 'function'} function to ${argument}.`,
@@ -154,24 +156,40 @@ function describe(node, children) {
   }
 
   if (type === 'SymbolNode') {
-    return { label: `Variable: ${node.name}`, summary: `Use the variable ${node.name}.`, spoken }
+    return {
+      label: `Variable: ${node.name}`,
+      category: 'Variable',
+      summary: `Use the variable ${node.name}.`,
+      spoken,
+    }
   }
   if (type === 'ConstantNode') {
-    return { label: `Number: ${spoken}`, summary: `Use the number ${spoken}.`, spoken }
+    return {
+      label: `Number: ${spoken}`,
+      category: 'Number',
+      summary: `Use the number ${spoken}.`,
+      spoken,
+    }
   }
   if (type === 'ConditionalNode') {
     return {
       label: 'Conditional',
+      category: 'Conditional',
       summary: 'Choose a value based on whether a condition is true.',
       spoken: 'a conditional value',
     }
   }
   if (type === 'ArrayNode') {
-    return { label: 'List of Values', summary: 'Group these values into a list.', spoken }
+    return {
+      label: 'List of Values',
+      category: 'List',
+      summary: 'Group these values into a list.',
+      spoken,
+    }
   }
 
   const label = type.replace(/Node$/, '').replace(/([a-z])([A-Z])/g, '$1 $2')
-  return { label, summary: `Evaluate ${spoken}.`, spoken }
+  return { label, category: label, summary: `Evaluate ${spoken}.`, spoken }
 }
 
 function adaptNode(node, path = 'expression') {
@@ -199,6 +217,7 @@ function adaptNode(node, path = 'expression') {
     {
       type: node.type,
       label: description.label,
+      category: description.category,
       summary: description.summary,
       spoken: description.spoken,
       text,

@@ -4,14 +4,24 @@ import { speak } from '../audio/speechEngine.js'
 
 const EMPTY_NODES = Object.create(null)
 
+function getNode(nodesById, id) {
+  if (typeof id !== 'string' || !id) return null
+  try {
+    const node = nodesById?.[id]
+    return node && typeof node === 'object' ? node : null
+  } catch {
+    return null
+  }
+}
+
 function getNodeOrder(nodesById, rootId) {
-  if (!nodesById || !rootId || !nodesById[rootId]) return []
+  if (!getNode(nodesById, rootId)) return []
 
   const order = []
   const visited = new Set()
   const visit = (id) => {
     if (!id || visited.has(id)) return
-    const node = nodesById[id]
+    const node = getNode(nodesById, id)
     if (!node) return
     visited.add(id)
     order.push(id)
@@ -25,16 +35,29 @@ function getNodeOrder(nodesById, rootId) {
 
 function isEditableTarget(target) {
   if (!target || typeof target.closest !== 'function') return false
-  if (target.isContentEditable) return true
-  return Boolean(target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]'))
+  try {
+    if (target.isContentEditable) return true
+    return Boolean(
+      target.closest(
+        'input, textarea, select, [contenteditable="true"], [contenteditable=""]',
+      ),
+    )
+  } catch {
+    return true
+  }
 }
 
 export function useTreeNavigator(
   tree = {},
   prefs = {},
 ) {
-  const nodesById = tree?.nodesById ?? EMPTY_NODES
-  const rootId = nodesById[tree?.rootId] ? tree.rootId : null
+  const nodesById =
+    tree?.nodesById &&
+    typeof tree.nodesById === 'object' &&
+    !Array.isArray(tree.nodesById)
+      ? tree.nodesById
+      : EMPTY_NODES
+  const rootId = getNode(nodesById, tree?.rootId) ? tree.rootId : null
   const [selection, setSelection] = useState({
     nodesById,
     rootId,
@@ -44,10 +67,10 @@ export function useTreeNavigator(
   const activeNodeId =
     selection.nodesById === nodesById &&
     selection.rootId === rootId &&
-    nodesById[selection.id]
+    getNode(nodesById, selection.id)
       ? selection.id
       : rootId
-  const activeNode = activeNodeId ? nodesById[activeNodeId] : null
+  const activeNode = getNode(nodesById, activeNodeId)
   const nodeOrder = useMemo(
     () => getNodeOrder(nodesById, rootId),
     [nodesById, rootId],
@@ -68,10 +91,11 @@ export function useTreeNavigator(
 
   const selectNode = useCallback(
     (id) => {
-      if (!id || !nodesById[id]) return
+      const node = getNode(nodesById, id)
+      if (!node) return
       setSelection({ nodesById, rootId, id })
       if (prefs.depthAudioEnabled ?? true) {
-        void depthSynth.play(nodesById[id])
+        void depthSynth.play(node)
       }
     },
     [nodesById, prefs.depthAudioEnabled, rootId],
@@ -90,7 +114,7 @@ export function useTreeNavigator(
 
   const moveTo = useCallback(
     (id) => {
-      if (id && nodesById[id]) selectNode(id)
+      if (getNode(nodesById, id)) selectNode(id)
     },
     [nodesById, selectNode],
   )
@@ -106,12 +130,12 @@ export function useTreeNavigator(
   const speakBreadcrumb = useCallback(() => {
     if (!activeNode) return
     const ancestors = []
-    let node = activeNode.parentId ? nodesById[activeNode.parentId] : null
+    let node = getNode(nodesById, activeNode.parentId)
     const visited = new Set()
     while (node && !visited.has(node.id)) {
       visited.add(node.id)
-      ancestors.push(node.label)
-      node = node.parentId ? nodesById[node.parentId] : null
+      if (typeof node.label === 'string') ancestors.push(node.label)
+      node = getNode(nodesById, node.parentId)
     }
     narrate(ancestors.length > 0 ? ancestors.join(', ') : activeNode.label)
   }, [activeNode, nodesById, narrate])
@@ -125,7 +149,13 @@ export function useTreeNavigator(
     if (typeof window === 'undefined') return undefined
 
     function handleKeyDown(event) {
-      if (isEditableTarget(event.target) || event.altKey || event.ctrlKey || event.metaKey) {
+      if (
+        event.repeat ||
+        isEditableTarget(event.target) ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      ) {
         return
       }
 

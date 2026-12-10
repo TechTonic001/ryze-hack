@@ -10,23 +10,53 @@ import CustomInputModal from './components/CustomInputModal.jsx'
 import ShortcutBar from './components/ShortcutBar.jsx'
 import TopBar from './components/TopBar.jsx'
 
+const EMPTY_ANALYSIS = {
+  nodesById: Object.create(null),
+  rootId: null,
+  items: [],
+  error: 'Unable to load this expression.',
+}
+
+function isTreeMap(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 function App() {
-  const [presetId, setPresetId] = useState(presets[0].id)
+  const defaultPreset = presets.find((item) => item?.id && item.source) ?? null
+  const [presetId, setPresetId] = useState(defaultPreset?.id ?? '')
   const [modalOpen, setModalOpen] = useState(false)
   const { prefs, updatePrefs } = useLocalPrefs()
-  const preset = presets.find((item) => item.id === presetId) ?? presets[0]
-  const customMode = prefs.customInput.active ? prefs.customInput.mode : null
-  const mode = customMode ?? preset.mode
-  const source = customMode ? prefs.customInput.source : preset.source
+  const preset =
+    presets.find((item) => item?.id === presetId && item.source) ??
+    defaultPreset
+  const customInput = prefs?.customInput ?? {}
+  const customMode =
+    customInput.active &&
+    (customInput.mode === 'code' || customInput.mode === 'math')
+      ? customInput.mode
+      : null
+  const mode = customMode ?? (preset?.mode === 'math' ? 'math' : 'code')
+  const source = customMode
+    ? customInput.source
+    : preset?.source ?? ''
   const description = customMode
     ? 'Explore your own JavaScript or math expression.'
-    : preset.description
+    : preset?.description ?? 'Explore JavaScript syntax and math expressions.'
 
   const analysis = useMemo(() => {
     try {
-      return mode === 'code' ? parseCode(source) : parseMath(source)
-    } catch (error) {
-      return { items: [], error: error.message }
+      const result =
+        mode === 'code' ? parseCode(source) : parseMath(source)
+      if (
+        !result ||
+        !Array.isArray(result.items) ||
+        !isTreeMap(result.nodesById)
+      ) {
+        return EMPTY_ANALYSIS
+      }
+      return result
+    } catch {
+      return EMPTY_ANALYSIS
     }
   }, [mode, source])
   const {
@@ -62,7 +92,11 @@ function App() {
     >
       <TopBar
         mode={mode}
-        preset={customMode ? { id: 'custom', name: 'Custom input' } : preset}
+        preset={
+          customMode
+            ? { id: 'custom', title: 'Custom input', name: 'Custom input' }
+            : preset ?? { id: 'empty', title: 'No preset', name: 'No preset' }
+        }
         presets={presets}
         prefs={prefs}
         onPresetChange={choosePreset}
@@ -76,7 +110,7 @@ function App() {
         </div>
         <div>
           <p className="eyebrow">STRUCTURE, MADE AUDIBLE</p>
-          <h1>{customMode ? 'Custom input' : preset.title ?? 'Navigate ideas one layer at a time.'}</h1>
+          <h1>{customMode ? 'Custom input' : preset?.title ?? 'Ryze AST Navigator'}</h1>
           <p className="intro-copy">{description}</p>
         </div>
         <button className="button button-secondary add-button" onClick={() => setModalOpen(true)}>

@@ -72,6 +72,9 @@ function CodeMathViewport({ mode, source, analysis, activeItem, onSelectItem }) 
               {activeItem ? (
                 <>
                   <h3 className="selected-label">{activeItem.label}</h3>
+                  {activeItem.summary && (
+                    <p className="node-summary">{activeItem.summary}</p>
+                  )}
                   {mode === 'math' && formulaHtml ? (
                     <div className="formula-display" dangerouslySetInnerHTML={{ __html: formulaHtml }} />
                   ) : (

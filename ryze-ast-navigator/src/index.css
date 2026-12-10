@@ -411,6 +411,13 @@ textarea:focus-visible {
   font-weight: 500;
 }
 
+.node-summary {
+  margin: -4px 19px 12px;
+  color: #77786f;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
 .selected-code,
 .source-code {
   overflow: auto;

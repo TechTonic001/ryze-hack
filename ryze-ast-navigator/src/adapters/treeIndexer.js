@@ -23,11 +23,18 @@ export function indexTree(root, source = '') {
     if (!isTreeNode(node) || visited.has(node)) return
     visited.add(node)
 
-    const children = getChildren(node).filter((child) => !visited.has(child))
+    const siblingSet = new WeakSet()
+    const children = getChildren(node).filter((child) => {
+      if (visited.has(child) || siblingSet.has(child)) return false
+      siblingSet.add(child)
+      return true
+    })
     const childIds = children.map(() => `node-${nextId++}`)
     const start = Number.isInteger(node.start) && node.start >= 0 ? node.start : null
     const end =
-      Number.isInteger(node.end) && node.end >= start ? node.end : null
+      start !== null && Number.isInteger(node.end) && node.end >= start
+        ? node.end
+        : null
     const text =
       typeof node.text === 'string'
         ? node.text
@@ -36,10 +43,14 @@ export function indexTree(root, source = '') {
           : ''
 
     nodesById[id] = {
-      ...node,
+      type: typeof node.type === 'string' ? node.type : 'UnknownNode',
       id,
       label: typeof node.label === 'string' ? node.label : 'Unknown node',
       summary: typeof node.summary === 'string' ? node.summary : '',
+      ...(typeof node.tex === 'string' ? { tex: node.tex } : {}),
+      ...(typeof node.path === 'string' ? { path: node.path } : {}),
+      ...(typeof node.spoken === 'string' ? { spoken: node.spoken } : {}),
+      ...(typeof node.category === 'string' ? { category: node.category } : {}),
       text,
       start,
       end,

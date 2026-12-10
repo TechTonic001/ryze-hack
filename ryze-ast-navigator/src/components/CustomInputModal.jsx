@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { X } from 'lucide-react'
 import { parseCode } from '../adapters/codeAdapter.js'
 import { parseMath } from '../adapters/mathAdapter.js'
@@ -13,13 +13,6 @@ function CustomInputModal({
   const [mode, setMode] = useState(initialMode)
   const [value, setValue] = useState(initialValue)
   const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!isOpen) return
-    setMode(initialMode)
-    setValue(initialValue)
-    setError('')
-  }, [initialMode, initialValue, isOpen])
 
   if (!isOpen) return null
 

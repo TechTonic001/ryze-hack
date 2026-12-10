@@ -76,7 +76,7 @@ function App() {
         </div>
         <div>
           <p className="eyebrow">STRUCTURE, MADE AUDIBLE</p>
-          <h1>{preset.title ?? 'Navigate ideas one layer at a time.'}</h1>
+          <h1>{customMode ? 'Custom input' : preset.title ?? 'Navigate ideas one layer at a time.'}</h1>
           <p className="intro-copy">{description}</p>
         </div>
         <button className="button button-secondary add-button" onClick={() => setModalOpen(true)}>
@@ -112,13 +112,14 @@ function App() {
         }
       />
 
-      <CustomInputModal
-        isOpen={modalOpen}
-        initialMode={prefs.customInput.mode ?? mode}
-        initialValue={prefs.customInput.source}
-        onClose={() => setModalOpen(false)}
-        onSubmit={submitCustomInput}
-      />
+      {modalOpen && (
+        <CustomInputModal
+          initialMode={prefs.customInput.mode ?? mode}
+          initialValue={prefs.customInput.source}
+          onClose={() => setModalOpen(false)}
+          onSubmit={submitCustomInput}
+        />
+      )}
     </main>
   )
 }

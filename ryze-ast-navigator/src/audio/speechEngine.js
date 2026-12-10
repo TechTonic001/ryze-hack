@@ -1,10 +1,8 @@
-export async function speak(
-  text,
-  { speechRate = 1, muted = false, enabled = true } = {},
-) {
+export async function speak(text, options = {}) {
   let synthesis
 
   try {
+    const { speechRate = 1, muted = false, enabled = true } = options ?? {}
     synthesis = typeof window !== 'undefined' ? window.speechSynthesis : null
     if (!synthesis) return false
 

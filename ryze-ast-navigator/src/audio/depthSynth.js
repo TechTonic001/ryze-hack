@@ -1,6 +1,6 @@
 const MIN_FREQUENCY = 220
 const MAX_FREQUENCY = 660
-const DEPTH_RATIO = 0.88
+const DEPTH_RATIO = 0.94
 const TONE_DURATION = 0.22
 
 function isNode(value) {

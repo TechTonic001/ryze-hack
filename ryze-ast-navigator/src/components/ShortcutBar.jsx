@@ -51,11 +51,20 @@ function ShortcutBar({
         <button
           className="button button-primary listen-button"
           type="button"
-          onClick={speechEnabled ? onSpeak : onDepthTone}
+          onClick={onSpeak}
+          disabled={!itemCount || !speechEnabled}
+        >
+          <Volume2 size={15} />
+          Read node
+        </button>
+        <button
+          className="button button-secondary listen-button"
+          type="button"
+          onClick={onDepthTone}
           disabled={!itemCount}
         >
-          {speechEnabled ? <Volume2 size={15} /> : <AudioLines size={15} />}
-          {speechEnabled ? 'Read node' : 'Play depth tone'}
+          <AudioLines size={15} />
+          Play tone
         </button>
       </div>
     </footer>

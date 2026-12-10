@@ -1,4 +1,4 @@
-import { AudioLines, AudioOff, Braces, ChevronDown, Sigma } from 'lucide-react'
+import { Braces, ChevronDown, Plus, Sigma } from 'lucide-react'
 
 function TopBar({ mode, preset, presets, onPresetChange, onOpenCustom }) {
   return (
@@ -39,7 +39,7 @@ function TopBar({ mode, preset, presets, onPresetChange, onOpenCustom }) {
           aria-label="Open custom input"
           title="Custom input"
         >
-          <AudioLines size={17} />
+          <Plus size={17} />
           <span className="sr-only">Custom input</span>
         </button>
       </div>
